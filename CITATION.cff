@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you use this dataset, please cite it as below."
+title: "Chinese Real-World Noise Dataset"
+authors:
+  - family-names: Mei
+    given-names: Lingxiang
+    email: meilx@bupt.edu.cn
+year: 2026
+license: CC-BY-NC-4.0
+repository-code: "https://github.com/mlx2023/Chinese-Real-World-Noise"
+abstract: "Self-collected Chinese real-world environmental noise recordings for speech enhancement and noise-robust speech processing research."
+keywords:
+  - speech enhancement
+  - environmental noise
+  - Mandarin speech enhancement
+  - Chinese real-world noises
+  - noise-robust speech processing

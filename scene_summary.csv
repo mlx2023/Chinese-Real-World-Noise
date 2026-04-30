@@ -1,0 +1,5 @@
+scene,num_files,total_duration_sec,total_duration_hours,sample_rates,channels,description
+hospital,167,1336.000,0.371,16000,1,Hospital indoor ambient noise and public-area acoustic background.
+market,1799,14392.000,3.998,16000,1,Market noise with crowd activity and vendor/environmental sounds; used as a test-only unseen scene in our experiments.
+rail_station,323,2584.000,0.718,16000,1,"Rail-station background noise, including station ambience and announcement-like acoustic conditions."
+restaurant,1049,8392.000,2.331,16000,1,Restaurant noise with dining-room ambience and multi-speaker background activity.

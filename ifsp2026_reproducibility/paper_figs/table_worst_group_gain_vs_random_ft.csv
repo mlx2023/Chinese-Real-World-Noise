@@ -1,0 +1,2 @@
+﻿Comparison,Worst-group SI-SDR gain,Std across groups (sisdr) reduction,Worst-group PESQ gain,Std across groups (pesq) reduction,Worst-group STOI gain,Std across groups (stoi) reduction
+Failure-aware FT - Random FT,0.6209610110630503,-0.18310294272487404,-0.039403298230313855,-0.0024835285295760484,2.2696544946798625e-06,-2.1108584562944642e-05

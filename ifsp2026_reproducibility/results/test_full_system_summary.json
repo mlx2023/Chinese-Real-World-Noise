@@ -1,0 +1,197 @@
+{
+  "meta": {
+    "split": "test",
+    "dataset_dir": "D:\\DNS\\DNS_Dataset\\training model\\dataset\\testing_set",
+    "systems": [
+      "noisy",
+      "official",
+      "random_ft",
+      "continue_ft",
+      "bottom10",
+      "bottom20",
+      "bottom30"
+    ],
+    "sr": 16000,
+    "max_sec": 4.0,
+    "use_ola": true,
+    "ola_core_sec": 2.0,
+    "ola_context_sec": 0.3,
+    "device": "cuda",
+    "time": "2026-04-30 15:19:51",
+    "model_info": {
+      "official": {
+        "model_dir": "D:\\DNS\\DNS_Dataset\\training model\\model_online\\speech_zipenhancer_ans_multiloss_16k_base"
+      },
+      "random_ft": {
+        "run_dir": "output\\no spk_loss",
+        "ckpt_path": "output\\no spk_loss\\checkpoints\\best.pt",
+        "backbone": "official_zipenhancer",
+        "missing": 0,
+        "unexpected": 0
+      },
+      "continue_ft": {
+        "run_dir": "D:\\DNS\\DNS_Dataset\\training model\\output\\continue_ft_uniform",
+        "ckpt_path": "D:\\DNS\\DNS_Dataset\\training model\\output\\continue_ft_uniform\\checkpoints\\best.pt",
+        "backbone": "official_zipenhancer",
+        "missing": 0,
+        "unexpected": 0
+      },
+      "bottom10": {
+        "run_dir": "D:\\DNS\\DNS_Dataset\\training model\\output\\failure_aware_bottom10_sisdr",
+        "ckpt_path": "D:\\DNS\\DNS_Dataset\\training model\\output\\failure_aware_bottom10_sisdr\\checkpoints\\best.pt",
+        "backbone": "official_zipenhancer",
+        "missing": 0,
+        "unexpected": 0
+      },
+      "bottom20": {
+        "run_dir": "D:\\DNS\\DNS_Dataset\\training model\\output\\failure_aware_bottom20_sisdr",
+        "ckpt_path": "D:\\DNS\\DNS_Dataset\\training model\\output\\failure_aware_bottom20_sisdr\\checkpoints\\best.pt",
+        "backbone": "official_zipenhancer",
+        "missing": 0,
+        "unexpected": 0
+      },
+      "bottom30": {
+        "run_dir": "D:\\DNS\\DNS_Dataset\\training model\\output\\failure_aware_bottom30_sisdr",
+        "ckpt_path": "D:\\DNS\\DNS_Dataset\\training model\\output\\failure_aware_bottom30_sisdr\\checkpoints\\best.pt",
+        "backbone": "official_zipenhancer",
+        "missing": 0,
+        "unexpected": 0
+      }
+    }
+  },
+  "summary": {
+    "bottom10": {
+      "label": "Failure-aware bottom 10%",
+      "num_utts": 1800,
+      "sisdr": {
+        "n": 1800,
+        "mean": 16.431249256375022,
+        "std": 5.428516177401788
+      },
+      "stoi": {
+        "n": 1800,
+        "mean": 0.90029594905715,
+        "std": 0.07238861027988897
+      },
+      "pesq": {
+        "n": 1800,
+        "mean": 3.0382605491744146,
+        "std": 0.6506650342981823
+      }
+    },
+    "bottom20": {
+      "label": "Failure-aware bottom 20%",
+      "num_utts": 1800,
+      "sisdr": {
+        "n": 1800,
+        "mean": 16.090206911521662,
+        "std": 5.386542869279194
+      },
+      "stoi": {
+        "n": 1800,
+        "mean": 0.9004566221574835,
+        "std": 0.0723422282345809
+      },
+      "pesq": {
+        "n": 1800,
+        "mean": 3.054699429207378,
+        "std": 0.6513313451210507
+      }
+    },
+    "bottom30": {
+      "label": "Failure-aware bottom 30%",
+      "num_utts": 1800,
+      "sisdr": {
+        "n": 1800,
+        "mean": 16.26791298057666,
+        "std": 5.431547163581424
+      },
+      "stoi": {
+        "n": 1800,
+        "mean": 0.9004109879078432,
+        "std": 0.07235605223366873
+      },
+      "pesq": {
+        "n": 1800,
+        "mean": 3.046747271352344,
+        "std": 0.6503032845650768
+      }
+    },
+    "continue_ft": {
+      "label": "Continue FT (uniform)",
+      "num_utts": 1800,
+      "sisdr": {
+        "n": 1800,
+        "mean": 16.10150942814986,
+        "std": 5.397816305323943
+      },
+      "stoi": {
+        "n": 1800,
+        "mean": 0.9005166945851947,
+        "std": 0.07234173599097653
+      },
+      "pesq": {
+        "n": 1800,
+        "mean": 3.0561836714214747,
+        "std": 0.6506931319313178
+      }
+    },
+    "noisy": {
+      "label": "Noisy",
+      "num_utts": 1800,
+      "sisdr": {
+        "n": 1800,
+        "mean": 10.198576427697708,
+        "std": 7.5893946008757185
+      },
+      "stoi": {
+        "n": 1800,
+        "mean": 0.7972706661480297,
+        "std": 0.1211382386758171
+      },
+      "pesq": {
+        "n": 1800,
+        "mean": 1.6282713641722997,
+        "std": 0.6604311455032958
+      }
+    },
+    "official": {
+      "label": "Official ZipEnhancer",
+      "num_utts": 1800,
+      "sisdr": {
+        "n": 1800,
+        "mean": 14.082417598675068,
+        "std": 5.418996333602013
+      },
+      "stoi": {
+        "n": 1800,
+        "mean": 0.8956222819187546,
+        "std": 0.0747630166607692
+      },
+      "pesq": {
+        "n": 1800,
+        "mean": 3.071515278551314,
+        "std": 0.7034695184304252
+      }
+    },
+    "random_ft": {
+      "label": "Random FT",
+      "num_utts": 1800,
+      "sisdr": {
+        "n": 1800,
+        "mean": 15.52943472641165,
+        "std": 5.300462906508458
+      },
+      "stoi": {
+        "n": 1800,
+        "mean": 0.9004778260701881,
+        "std": 0.0724601096725282
+      },
+      "pesq": {
+        "n": 1800,
+        "mean": 3.0875933034552467,
+        "std": 0.6534529729798978
+      }
+    }
+  }
+}

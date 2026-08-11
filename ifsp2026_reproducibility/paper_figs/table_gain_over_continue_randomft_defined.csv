@@ -1,0 +1,13 @@
+subset,n,system,system_label,sisdr_gain,pesq_gain,stoi_gain
+Overall,1800,bottom10,FA-bottom10,0.329740,-0.017923,-0.000221
+Overall,1800,bottom20,FA-bottom20,-0.011303,-0.001484,-0.000060
+Overall,1800,bottom30,FA-bottom30,0.166404,-0.009436,-0.000106
+Bottom 10%,191,bottom10,FA-bottom10,0.785716,-0.010489,0.000278
+Bottom 10%,191,bottom20,FA-bottom20,0.020613,-0.000388,-0.000012
+Bottom 10%,191,bottom30,FA-bottom30,0.320889,-0.004066,0.000161
+Bottom 20%,390,bottom10,FA-bottom10,0.571260,-0.012954,0.000053
+Bottom 20%,390,bottom20,FA-bottom20,0.005407,-0.001312,-0.000045
+Bottom 20%,390,bottom30,FA-bottom30,0.245669,-0.005553,0.000016
+Bottom 30%,592,bottom10,FA-bottom10,0.498714,-0.016154,-0.000087
+Bottom 30%,592,bottom20,FA-bottom20,0.000511,-0.001782,-0.000057
+Bottom 30%,592,bottom30,FA-bottom30,0.222613,-0.007160,-0.000041

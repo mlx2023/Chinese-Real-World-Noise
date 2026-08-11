@@ -1,0 +1,351 @@
+\documentclass[conference]{IEEEtran}
+\IEEEoverridecommandlockouts
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{cite}
+\usepackage{url}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\def\UrlBreaks{\do\/\do-\do\_\do\.\do\?\do\=\do\&}
+
+\graphicspath{{figure/}}
+
+\newcommand{\sisdr}{SI-SDR}
+\newcommand{\pesq}{PESQ}
+\newcommand{\stoi}{STOI}
+\newcommand{\deltasdr}{$\Delta$\sisdr{}}
+\newcommand{\figref}[1]{Fig.~\ref{#1}}
+\newcommand{\tabref}[1]{Table~\ref{#1}}
+\renewcommand\IEEEkeywordsname{Keywords}
+\title{SI-SDR-Guided Failure-Aware Fine-Tuning for Mandarin Speech Enhancement under Chinese Real-World Noises}
+
+\author{
+\IEEEauthorblockN{Lingxiang Mei}
+\IEEEauthorblockA{\textit{International School}\\
+\textit{Beijing University of Posts and Telecommunications}\\
+Beijing, China\\
+meilx@bupt.edu.cn}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Fine-tuning a pre-trained speech enhancement model on Mandarin data can improve average objective scores, but average metrics may hide utterances that remain poorly enhanced. This paper proposes an SI-SDR-guided failure-aware fine-tuning strategy for ZipEnhancer under Chinese real-world noise conditions. We first obtain a Random FT model by standard Mandarin fine-tuning. Using only the validation set, utterances are ranked by enhanced SI-SDR, and the lowest 10\%, 20\%, and 30\% regions define failure thresholds. These thresholds are then applied to the training split to construct failure target pools. In second-stage continued fine-tuning, the architecture and loss are unchanged, while each batch is sampled from 50\% failure targets and 50\% normal samples. We compare FA-10\%, FA-20\%, and FA-30\% with a uniform continued fine-tuning control using the same checkpoint and training budget. On the held-out test set, FA-10\% improves full-test SI-SDR from 16.10 dB to 16.43 dB and improves the lower-tail 10\% subset by 0.79 dB. The results show that failure-aware sampling improves lower-tail enhancement robustness without additional inference cost.
+\end{abstract}
+
+\vspace{\baselineskip}
+\begin{IEEEkeywords}
+Mandarin speech enhancement, failure-aware fine-tuning, SI-SDR, ZipEnhancer, Chinese real-world noises
+\end{IEEEkeywords}
+
+\section{Introduction}
+Speech enhancement aims to recover clean speech from noisy observations and is widely used as a front-end for communication, hearing assistance, and downstream speech processing. Recent neural enhancement systems benefit from large paired datasets and strong model architectures, but their behaviour under specific language and noise conditions can still be uneven. For Mandarin speech in Chinese real-world environments, public noise corpora alone may not cover scenes such as hospitals, rail stations, restaurants, and markets. This motivates controlled adaptation and evaluation under both public and self-collected noise conditions.
+
+Standard fine-tuning is a natural way to adapt a pre-trained enhancement model to a target domain. However, average test metrics do not reveal whether the model still fails on a subset of utterances. In our preliminary experiments, standard Mandarin fine-tuning improves the overall SI-SDR, but a lower tail of low-SI-SDR utterances remains. These samples are important because low signal-level enhancement quality indicates residual noise, speech distortion, or both. Although this paper does not report ASR error rates because ground-truth transcripts are unavailable, improving poorly enhanced utterances is still a meaningful signal-level objective and may provide cleaner inputs for downstream systems.
+
+This paper studies a lightweight failure-aware continued fine-tuning strategy for ZipEnhancer \cite{zipenhancer,modelscope_zipenhancer}. The released ZipEnhancer checkpoint is trained on DNS Challenge 2020 fullband English data. Therefore, although it provides a strong general-purpose enhancement backbone, its performance may be uneven under Mandarin speech and Chinese real-world noise conditions. This motivates controlled fine-tuning and lower-tail analysis in the target domain.
+
+The main contributions are:
+\begin{itemize}
+    \item We construct and publicly release a self-collected Chinese real-world noise dataset, and use it with open-source noises in a Mandarin speech enhancement evaluation protocol.
+    \item We propose an SI-SDR-guided failure-aware continued fine-tuning strategy that oversamples validation-diagnosed failure targets while keeping the architecture and loss unchanged.
+    \item We provide controlled comparisons against uniform continued fine-tuning with the same starting checkpoint and additional training budget.
+    \item We analyse both full-test and lower-tail SI-SDR performance, showing that FA-10\% gives the strongest improvement on poorly enhanced utterances.
+\end{itemize}
+
+For clarity, \emph{Random FT} denotes the first-stage Mandarin fine-tuned ZipEnhancer model trained with uniform random sampling. \emph{Continue FT} denotes a second-stage uniform continued fine-tuning baseline starting from the same Random FT checkpoint. \emph{FA-10\%}, \emph{FA-20\%}, and \emph{FA-30\%} denote second-stage failure-aware variants using the lowest 10\%, 20\%, and 30\% failure target pools, respectively.
+
+\section{Related Work}
+\subsection{Speech enhancement and DNS-style evaluation}
+The Deep Noise Suppression (DNS) Challenge popularised large-scale paired noisy-clean training and objective/subjective evaluation for speech enhancement \cite{dns}. Public corpora such as MUSAN \cite{musan}, WHAM! \cite{wham}, and ESC-50 \cite{esc50} are commonly used as noise sources or environmental sound collections. Objective metrics such as SI-SDR \cite{sisdr}, PESQ \cite{pesq}, and STOI \cite{stoi} are widely reported to measure signal fidelity, perceptual quality, and intelligibility-related behaviour. In this work, we follow the paired enhancement setting but focus on the lower tail of the SI-SDR distribution rather than only reporting average metrics.
+
+\subsection{Adaptation, hard examples, and sampling}
+Domain adaptation and fine-tuning are standard tools for adapting neural models to target acoustic conditions. However, uniform sampling treats all utterances equally even after validation analysis has identified failure cases. Related ideas appear in hard example mining \cite{hem}, focal loss \cite{focalloss}, and curriculum learning \cite{curriculum}, where training is guided by sample difficulty. Our method is simpler: we do not change the loss or introduce a new difficulty model. We estimate failure thresholds using validation-set SI-SDR and transfer them to the training split to rebalance the sampling distribution during continued fine-tuning.
+
+\section{Dataset Construction and Evaluation Protocol}
+The dataset and split usage are summarised in \figref{fig:dataset_protocol}. The paired noisy-clean data are generated using DNS-style mixing. Clean Mandarin speech is drawn from a subset of the Mandarin clean speech in the Microsoft DNS Challenge dataset, released under the Creative Commons Attribution 4.0 International (CC BY 4.0) licence \cite{dns_github}. The clean utterances are mixed with noise recordings under controlled SNR and loudness settings. All mixtures are generated at 16 kHz. The SNR is sampled from $-5$ dB to 15 dB, and the target level is sampled from $-35$ dBFS to $-15$ dBFS. Each noisy utterance is paired with its clean reference. Noise sources include open-source corpora and self-collected Chinese real-world recordings. The self-collected noise dataset contains hospital, market, rail station, and restaurant scenes and is released for non-commercial research use \cite{mei_noise}. In the experiments, hospital, rail station, and restaurant are treated as seen self-collected scenes, while market is reserved as a test-only self-collected scene.
+
+\begin{figure}[!b]
+    \centering
+    \includegraphics[width=\columnwidth]{Dataset and Evaluation Protocol.png}
+    \caption{Dataset construction and evaluation protocol. The validation split defines failure thresholds, while the held-out test split is reserved for final evaluation.}
+    \label{fig:dataset_protocol}
+\end{figure}
+
+Noise segments are disjoint across the training, validation, and test splits. The matched-scene test set shares scene categories with training and validation, but uses different noise segments. The market condition is excluded from training and validation and appears only in the held-out test set. Thus, no test data are used for training, threshold selection, or model selection.
+
+This protocol separates the roles of each split: the training set updates model parameters, the validation set defines failure regions, and the test set measures final performance. The lower-tail subsets reported later are only diagnostic subsets constructed after the systems are fixed, rather than tuning targets.
+
+The original DNS Challenge data are provided by Microsoft under the CC BY 4.0 licence; our experiments use only a subset of its Mandarin clean speech.
+
+\begin{table}[!t]
+\centering
+\caption{Dataset split usage. Counts are the clean/noisy paired utterances used in the current experiments.}
+\label{tab:dataset}
+\begin{tabular}{lcl}
+\toprule
+Split & Utterances & Usage \\
+\midrule
+Training & 14185 & model update \\
+Validation & 1800 & failure threshold selection \\
+Test & 1800 & final evaluation only \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!t]
+\centering
+\caption{Released self-collected Chinese real-world noise dataset.}
+\label{tab:released_noise}
+\begin{tabular}{lcc}
+\toprule
+Scene & Files & Duration \\
+\midrule
+Hospital & 167 & 0.37 h \\
+Market & 1799 & 4.00 h \\
+Rail station & 323 & 0.72 h \\
+Restaurant & 1049 & 2.33 h \\
+\midrule
+Total & 3338 & 7.42 h \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\tabref{tab:released_noise} summarises the released self-collected noise recordings. The same paired structure is used for all systems in the comparison. Therefore, differences between Continue FT and the failure-aware variants cannot be attributed to a different test set or a different mixture recipe. This is important because the proposed method is intended to isolate the effect of sampling, rather than the effect of additional data or a changed enhancement objective.
+
+\section{Proposed Failure-Aware Fine-Tuning}
+\subsection{Pipeline}
+\figref{fig:pipeline} shows the overall pipeline. A Random FT model is first trained with ordinary random sampling and evaluated on the validation set to obtain utterance-level SI-SDR scores. We then sort the validation utterances by SI-SDR and define the bottom 10\%, 20\%, and 30\% as nested failure target pools for training FA-10\%, FA-20\%, and FA-30\%.
+
+The method is deliberately lightweight: it requires no failure classifier, manual difficulty labels, or ASR transcripts. Only validation-derived failure indicators are used in the second stage, making the approach easy to reproduce in paired enhancement settings.
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=0.88\textwidth]{pipeline.png}
+    \caption{Failure-aware fine-tuning pipeline. Failure targets are selected from validation-set SI-SDR statistics, and the test set is used only for final evaluation.}
+    \label{fig:pipeline}
+\end{figure*}
+
+\subsection{Failure target pool definition}
+Let $\mathcal{D}_{val}$ denote the validation set and $f_{\theta_R}$ denote the Random FT model. For validation utterance $i$, we compute
+\begin{equation}
+s_i = \mathrm{SI\mbox{-}SDR}\left(f_{\theta_R}(x_i), y_i\right),
+\end{equation}
+where $x_i$ and $y_i$ are the noisy and clean signals. A validation-diagnosed failure region is defined as
+\begin{equation}
+\mathcal{F}^{val}_{k} = \{i \in \mathcal{D}_{val}: s_i \leq \tau_k\}, \quad k \in \{10,20,30\},
+\end{equation}
+where $\tau_k$ is the validation-derived SI-SDR threshold. The thresholds are 9.331 dB, 11.519 dB, and 13.038 dB for the lowest 10\%, 20\%, and 30\% pools, respectively.
+
+The three pools are nested: the FA-20\% pool contains the FA-10\% pool, and the FA-30\% pool contains both smaller pools. This design allows us to test whether concentrating on the most severe failures is more useful than broadening the sampling emphasis to a larger set of moderately difficult utterances.
+
+The thresholds are estimated from validation utterances only. For second-stage training, the same thresholds are applied to Random FT SI-SDR scores computed on the training split to construct $\mathcal{F}^{train}_{k}$, the actual training failure pools. Validation utterances are not used for model updates.
+
+\figref{fig:failure_pool} visualises this nested pool definition. The figure separates the validation-derived thresholds from the training failure pools to emphasise that validation data provide only the decision boundary, not training samples.
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=0.94\linewidth]{failure target pool.png}
+    \caption{Failure target pool definition. The pools are nested and are derived only from validation-set SI-SDR scores.}
+    \label{fig:failure_pool}
+\end{figure}
+
+This threshold-transfer design keeps the second-stage optimisation within the training split while still using validation performance to identify what type of samples should receive more training attention.
+
+\subsection{Failure-aware sampling}
+Uniform continued fine-tuning samples from all training utterances. In contrast, failure-aware fine-tuning uses balanced sampling:
+\begin{equation}
+p(\mathrm{failure}) = 0.5,\quad p(\mathrm{normal}) = 0.5.
+\end{equation}
+Thus each batch contains equal proportions of failure-target and normal samples. The normal pool is retained to reduce overfitting to failure targets and to preserve general enhancement quality.
+
+This sampling rule can be viewed as a simple reweighting of the empirical training distribution. The enhancement objective remains unchanged, so any difference between Continue FT and the failure-aware variants is attributable to which utterances are observed more frequently during the second stage. At inference time, all systems use exactly the same ZipEnhancer computation graph.
+
+\figref{fig:sampling} contrasts uniform continued fine-tuning with the proposed balanced sampling. Uniform sampling draws each batch from the whole training pool, while failure-aware sampling explicitly combines failure-target samples and normal samples.
+
+\begin{figure}[!t]
+    \centering
+    \includegraphics[width=0.94\linewidth]{failure-aware sampling.png}
+    \caption{Failure-aware sampling. The proposed strategy changes only the sampling distribution during second-stage fine-tuning.}
+    \label{fig:sampling}
+\end{figure}
+
+The normal half of each batch is important: it prevents the second stage from becoming a narrow optimisation on the failure pool only, which could otherwise reduce average enhancement quality.
+
+\section{Experimental Setup}
+\subsection{Implementation details}
+All audio is processed at 16 kHz. We use the publicly available ModelScope ZipEnhancer checkpoint as the backbone \cite{modelscope_zipenhancer}. ZipEnhancer is a single-channel 16 kHz acoustic noise suppression model based on time-frequency-domain dual-path modelling with explicit magnitude and phase prediction \cite{zipenhancer}. According to the model documentation, the released checkpoint is trained on DNS Challenge 2020 fullband English data, which makes it a suitable public baseline for studying Mandarin domain adaptation under Chinese real-world noise conditions. The Random FT model is obtained by fine-tuning this checkpoint on the training split with uniform random sampling and is fixed before failure-threshold estimation.
+
+All second-stage systems start from the same Random FT checkpoint and use the same optimiser, enhancement loss, learning rate, number of additional epochs, and inference configuration. In our experiments, Continue FT and all FA variants are trained for 3 additional epochs with 3000 steps per epoch and a learning rate of $5 \times 10^{-6}$. Continue FT uses uniform sampling, while FA-10\%, FA-20\%, and FA-30\% use 50/50 failure-aware sampling. All systems are evaluated on the same 1800 held-out test utterances using identical metric scripts and inference settings. The optimiser, batch size, and enhancement loss are kept identical across Continue FT and all FA variants.
+
+\subsection{Controlled comparison}
+The controlled comparison is shown in \figref{fig:comparison}. All second-stage variants start from the same Random FT checkpoint and use the same ZipEnhancer architecture, enhancement loss, learning rate, and number of additional epochs. Continue FT uses uniform sampling and serves as the control. FA-10\%, FA-20\%, and FA-30\% use the same 50/50 failure-aware sampling rule but with different failure target pool sizes.
+
+This design addresses a common ambiguity in continued fine-tuning experiments: an observed improvement may simply come from more optimisation steps. By comparing against Continue FT, which receives the same additional training budget, we can attribute consistent differences to the sampling distribution. The reported $\Delta$SI-SDR values are therefore relative to Continue FT rather than to Random FT.
+
+\begin{figure*}[!t]
+    \centering
+    \includegraphics[width=0.86\textwidth]{controlled comparison.png}
+    \caption{Controlled comparison design. $\Delta$SI-SDR is the full-test SI-SDR difference relative to Continue FT.}
+    \label{fig:comparison}
+\end{figure*}
+
+\subsection{Systems and metrics}
+We evaluate seven systems: Noisy, Official ZipEnhancer, Random FT, Continue FT, FA-10\%, FA-20\%, and FA-30\%. Official ZipEnhancer is the original ModelScope checkpoint evaluated without further training. Random FT is obtained by fine-tuning the same checkpoint on our Mandarin training split with uniform random sampling. Continue FT further trains Random FT with uniform sampling, while FA-10\%, FA-20\%, and FA-30\% further train Random FT with failure-aware sampling. Continue FT controls for the effect of additional training. We report SI-SDR, PESQ, and STOI. SI-SDR is the primary signal-level metric and is used to define failure targets. PESQ and STOI are reported as perceptual and intelligibility-related reference metrics. Since ground-truth transcripts are unavailable, CER and WER are not reported.
+
+\subsection{Lower-tail analysis}
+In addition to full-test averages, we analyse the lower tail of the enhancement-quality distribution. Test lower-tail subsets are defined by applying the validation-derived Random FT thresholds to Random FT outputs on the test set. These subsets are used only for analysis after final evaluation, not for selecting the model.
+
+The lower-tail analysis complements the full-test average. If the proposed method only improved easy utterances, the full-test score might increase without addressing the intended failure cases. Conversely, a larger gain on the lower-tail subsets indicates that the sampling change is acting on the part of the distribution that motivated the method.
+
+All systems are compared on the same lower-tail utterance subsets, whose membership is fixed by Random FT. Therefore, the lower-tail comparison is not affected by model-specific subset selection.
+
+Because the lower-tail subsets are defined by validation-derived thresholds rather than by test-set percentiles, their sizes are not exactly 10\%, 20\%, and 30\% of the 1800-utterance test set.
+
+\section{Results and Analysis}
+\subsection{Overall test results}
+\tabref{tab:overall} reports the held-out test results. Random FT improves SI-SDR over the official model. Continue FT further improves SI-SDR, confirming that additional training itself is a strong control. Among the failure-aware variants, FA-10\% obtains the highest full-test SI-SDR of 16.4312 dB. PESQ is highest for Random FT, and STOI is nearly unchanged among the continued fine-tuning variants. Therefore, the main benefit of failure-aware sampling is signal-level SI-SDR improvement rather than uniform improvement across all metrics.
+
+\begin{table}[!t]
+\centering
+\caption{Overall objective metrics on the held-out test set. All values are computed on the same 1800 test utterances.}
+\label{tab:overall}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+System & SI-SDR $\uparrow$ & PESQ $\uparrow$ & STOI $\uparrow$ \\
+\midrule
+Noisy & 10.20 & 1.628 & 0.797 \\
+Official ZipEnhancer & 14.08 & 3.072 & 0.896 \\
+Random FT & 15.53 & \textbf{3.088} & 0.900 \\
+Continue FT & 16.10 & 3.056 & \textbf{0.901} \\
+FA-10\% & \textbf{16.43} & 3.038 & 0.900 \\
+FA-20\% & 16.09 & 3.055 & 0.900 \\
+FA-30\% & 16.27 & 3.047 & 0.900 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\subsection{Failure target pool ablation}
+\tabref{tab:ablation} isolates the effect of the failure target pool size. The 10\% pool gives the strongest full-test SI-SDR gain, while the 20\% pool is almost identical to the uniform control. The 30\% pool provides a smaller positive gain. This indicates that focusing on the most severe validation failures is more effective than expanding the failure pool too broadly.
+
+\begin{table}[!t]
+\centering
+\caption{Failure target pool size ablation. $\Delta$SI-SDR is computed relative to Continue FT on the full held-out test set.}
+\label{tab:ablation}
+\begin{tabular}{lcc}
+\toprule
+Model & Full-test SI-SDR & $\Delta$SI-SDR \\
+\midrule
+Continue FT & 16.10 & 0.00 \\
+FA-10\% & \textbf{16.43} & \textbf{+0.33} \\
+FA-20\% & 16.09 & -0.01 \\
+FA-30\% & 16.27 & +0.17 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Lower-tail improvement}
+\tabref{tab:lower_tail} reports lower-tail SI-SDR for FA-10\%, the best full-test model. The gain is larger on lower-tail subsets than on the full test set: +0.7857 dB on the lower-tail 10\%, +0.5713 dB on the lower-tail 20\%, and +0.4987 dB on the lower-tail 30\%. This supports the intended behaviour of failure-aware sampling: it improves utterances that are poorly enhanced by standard fine-tuning.
+
+\begin{table}[!t]
+\centering
+\caption{Lower-tail SI-SDR analysis for FA-10\%. Subsets are fixed by validation-derived Random FT thresholds.}
+\label{tab:lower_tail}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Test subset & Utterances & Continue FT & FA-10\% & Gain \\
+\midrule
+Lower-tail 10\% & 191 & 7.38 & 8.17 & \textbf{+0.79} \\
+Lower-tail 20\% & 390 & 9.32 & 9.89 & +0.57 \\
+Lower-tail 30\% & 592 & 10.52 & 11.01 & +0.50 \\
+Overall & 1800 & 16.10 & 16.43 & +0.33 \\
+\bottomrule
+\end{tabular}
+}
+\end{table}
+
+\subsection{Discussion}
+The lower-tail gains are larger than the full-test gain, which is consistent with the motivation of failure-aware sampling. At the same time, PESQ decreases slightly for FA-10\% and STOI remains nearly unchanged. This behaviour is expected because the sampling policy is driven by SI-SDR-based failure diagnosis rather than perceptual or intelligibility metrics. The slight PESQ decrease suggests that the proposed sampling strategy mainly improves waveform-level SI-SDR, while perceptual quality may require multi-objective training or multi-metric model selection. We therefore position the method as a lower-tail SI-SDR robustness strategy rather than a universal perceptual enhancement method.
+
+The method introduces no extra inference parameters because it does not modify the ZipEnhancer architecture. The additional cost exists only during second-stage training, where failure-target metadata are used to rebalance sampling. Direct ASR evaluation is left for future work because the current paired enhancement data do not include transcript annotations.
+
+\section{Conclusion}
+This paper presented an SI-SDR-guided failure-aware continued fine-tuning strategy for Mandarin ZipEnhancer adaptation under Chinese real-world noise conditions. Failure thresholds are estimated from validation-set SI-SDR statistics and transferred to the training split to construct failure target pools. Second-stage fine-tuning changes only the sampling distribution. Compared with uniform continued fine-tuning, FA-10\% achieves the highest full-test SI-SDR and provides larger gains on lower-tail utterances. Future work will extend the evaluation to transcript-based ASR metrics, more unseen acoustic scenes, and additional enhancement backbones.
+
+\section*{Data Availability}
+The self-collected Chinese real-world noise recordings used in this study are publicly available for non-commercial research under the CC BY-NC 4.0 licence \cite{mei_noise}. The released dataset includes hospital, market, rail station, and restaurant scenes, together with metadata and scene-level duration statistics.
+
+\section*{Acknowledgment}
+The author thanks the maintainers of the Microsoft DNS Challenge dataset, released under the CC BY 4.0 licence, and the open-source noise corpora used in this study.
+
+\begin{thebibliography}{19}
+
+\bibitem{dns}
+Reddy, C.K.A., Gopal, V., Cutler, R., et al.: `The INTERSPEECH 2020 Deep Noise Suppression Challenge: Datasets, subjective testing framework, and challenge results'. Proc. INTERSPEECH, Shanghai, China, October 2020, pp. 2492--2496.
+
+\bibitem{dns_github}
+Microsoft: `DNS Challenge: Deep Noise Suppression Challenge dataset', GitHub repository. Available at: \url{https://github.com/microsoft/DNS-Challenge}, accessed 2026.
+
+\bibitem{zipenhancer}
+Wang, H., Tian, B.: `ZipEnhancer: Dual-path down-up sampling-based Zipformer for monaural speech enhancement'. Proc. IEEE ICASSP, Hyderabad, India, April 2025, pp. 1--5, doi: 10.1109/ICASSP49660.2025.10888703.
+
+\bibitem{modelscope_zipenhancer}
+ModelScope: `ZipEnhancer speech noise suppression model', ModelScope model repository. Available at: \href{https://www.modelscope.cn/models/iic/speech_zipenhancer_ans_multiloss_16k_base}{ModelScope repository link}, accessed 2026.
+
+\bibitem{musan}
+Snyder, D., Chen, G., Povey, D.: `MUSAN: A music, speech, and noise corpus', arXiv:1510.08484, 2015.
+
+\bibitem{mei_noise}
+Mei, L.: `Chinese Real-World Noise Dataset', GitHub repository, 2026. Available at: \href{https://github.com/mlx2023/Chinese-Real-World-Noise}{GitHub repository link}, accessed 2026.
+
+\bibitem{wham}
+Wichern, G., Antognini, J., Flynn, M., et al.: `WHAM!: Extending speech separation to noisy environments'. Proc. INTERSPEECH, Graz, Austria, September 2019, pp. 1368--1372.
+
+\bibitem{esc50}
+Piczak, K.J.: `ESC: Dataset for environmental sound classification'. Proc. ACM Multimedia, Brisbane, Australia, October 2015, pp. 1015--1018.
+
+\bibitem{sisdr}
+Le Roux, J., Wisdom, S., Erdogan, H., Hershey, J.R.: `SDR--Half-baked or well done?'. Proc. IEEE ICASSP, Brighton, UK, May 2019, pp. 626--630.
+
+\bibitem{pesq}
+ITU-T Recommendation P.862: `Perceptual evaluation of speech quality (PESQ): An objective method for end-to-end speech quality assessment of narrow-band telephone networks and speech codecs', 2001.
+
+\bibitem{stoi}
+Taal, C.H., Hendriks, R.C., Heusdens, R., Jensen, J.: `An algorithm for intelligibility prediction of time-frequency weighted noisy speech', IEEE Trans. Audio Speech Lang. Process., 2011, 19, (7), pp. 2125--2136.
+
+\bibitem{hem}
+Shrivastava, A., Gupta, A., Girshick, R.: `Training region-based object detectors with online hard example mining'. Proc. IEEE CVPR, Las Vegas, USA, June 2016, pp. 761--769.
+
+\bibitem{focalloss}
+Lin, T.Y., Goyal, P., Girshick, R., He, K., Dollar, P.: `Focal loss for dense object detection'. Proc. IEEE ICCV, Venice, Italy, October 2017, pp. 2980--2988.
+
+\bibitem{curriculum}
+Bengio, Y., Louradour, J., Collobert, R., Weston, J.: `Curriculum learning'. Proc. ICML, Montreal, Canada, June 2009, pp. 41--48.
+
+\bibitem{conv_tasnet}
+Luo, Y., Mesgarani, N.: `Conv-TasNet: Surpassing ideal time-frequency magnitude masking for speech separation', IEEE/ACM Trans. Audio Speech Lang. Process., 2019, 27, (8), pp. 1256--1266.
+
+\bibitem{demucs}
+Defossez, A., Synnaeve, G., Adi, Y.: `Real time speech enhancement in the waveform domain'. Proc. INTERSPEECH, Brno, Czechia, August 2021, pp. 3291--3295.
+
+\bibitem{metric_asr}
+Iwamoto, T., Delcroix, M., Nakatani, T., Watanabe, S.: `How bad are artifacts? Analysing the impact of speech enhancement errors on ASR'. Proc. INTERSPEECH, Incheon, Korea, September 2022.
+
+\bibitem{dns2}
+Dubey, H., Gopal, V., Cutler, R., et al.: `ICASSP 2022 Deep Noise Suppression Challenge'. Proc. IEEE ICASSP, Singapore, May 2022.
+
+\bibitem{asr_robust}
+Li, J., Deng, L., Gong, Y., Haeb-Umbach, R.: `An overview of noise-robust automatic speech recognition', IEEE/ACM Trans. Audio Speech Lang. Process., 2014, 22, (4), pp. 745--777.
+
+\end{thebibliography}
+
+\end{document}

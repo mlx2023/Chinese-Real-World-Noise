@@ -1,0 +1,12 @@
+modelscope>=1.20
+addict
+sortedcontainers
+simplejson
+soundfile
+numpy
+scipy
+datasets
+matplotlib
+pystoi
+pesq
+tqdm

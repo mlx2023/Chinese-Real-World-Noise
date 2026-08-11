@@ -75,6 +75,16 @@ This dataset is intended for academic and non-commercial research on:
 - domain adaptation under Chinese real-world noises
 - unseen-scene robustness evaluation
 
+## IFSP 2026 Reproducibility
+
+A lightweight reproducibility package for the associated IFSP 2026 paper is available in:
+
+```text
+ifsp2026_reproducibility/
+```
+
+It includes the noisy-clean synthesis recipe, train/validation/test split metadata, failure-aware fine-tuning code, result tables, paper figures, and final paper files. Large public audio corpora, generated paired audio, cache files, and model checkpoints are intentionally not duplicated in this repository.
+
 ## Privacy and Ethical Notes
 
 The recordings are intended to capture environmental noise rather than private conversations. Users should not attempt to identify individuals, locations, or speakers from the audio. If any privacy-sensitive content is discovered, please contact the maintainer so that the corresponding file can be reviewed or removed.

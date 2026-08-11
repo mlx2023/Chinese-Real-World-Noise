@@ -1,0 +1,17 @@
+subset,n,system,system_label,sisdr,pesq,stoi
+Overall,1800,continue_ft,Continue FT,16.101509,3.056184,0.900517
+Overall,1800,bottom10,FA-bottom10,16.431249,3.038261,0.900296
+Overall,1800,bottom20,FA-bottom20,16.090207,3.054699,0.900457
+Overall,1800,bottom30,FA-bottom30,16.267913,3.046747,0.900411
+Bottom 10%,191,continue_ft,Continue FT,7.382265,2.313643,0.830727
+Bottom 10%,191,bottom10,FA-bottom10,8.167981,2.303155,0.831004
+Bottom 10%,191,bottom20,FA-bottom20,7.402878,2.313256,0.830715
+Bottom 10%,191,bottom30,FA-bottom30,7.703154,2.309578,0.830888
+Bottom 20%,390,continue_ft,Continue FT,9.323036,2.415396,0.844086
+Bottom 20%,390,bottom10,FA-bottom10,9.894296,2.402442,0.844140
+Bottom 20%,390,bottom20,FA-bottom20,9.328443,2.414085,0.844042
+Bottom 20%,390,bottom30,FA-bottom30,9.568705,2.409843,0.844103
+Bottom 30%,592,continue_ft,Continue FT,10.516172,2.513003,0.855185
+Bottom 30%,592,bottom10,FA-bottom10,11.014886,2.496848,0.855098
+Bottom 30%,592,bottom20,FA-bottom20,10.516683,2.511220,0.855127
+Bottom 30%,592,bottom30,FA-bottom30,10.738785,2.505842,0.855144

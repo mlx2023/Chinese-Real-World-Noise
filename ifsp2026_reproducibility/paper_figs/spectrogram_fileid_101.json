@@ -1,0 +1,7 @@
+{
+  "fileid": "101",
+  "clean_path": "d:/DNS/DNS_Dataset/training model/dataset/validation_set/clean/clean_fileid_101.wav",
+  "noisy_path": "d:/DNS/DNS_Dataset/training model/dataset/validation_set/noisy/noisy_fileid_101_snr6.956322902985313_tl-31.wav",
+  "sr": 16000,
+  "max_sec": 4.0
+}

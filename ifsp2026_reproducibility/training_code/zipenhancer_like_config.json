@@ -1,0 +1,10 @@
+{
+  "dense_channel": 64,
+  "num_tsconformers": 4,
+  "num_encoder_layers": [1, 1, 1, 1],
+  "downsampling_factor": [1, 2, 2, 1],
+  "f_downsampling_factor": [1, 2, 2, 1],
+  "num_heads": 4,
+  "feedforward_dim": 256,
+  "cnn_module_kernel": 15
+}

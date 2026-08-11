@@ -1,0 +1,11 @@
+{
+  "failure_groups": [
+    "other_low_snr"
+  ],
+  "selection_metric": "sisdr_gain",
+  "source_split": "validation",
+  "bottom_ratio": 0.2,
+  "min_group_utts": 10,
+  "official_system": "official",
+  "random_ft_system": "random_ft"
+}

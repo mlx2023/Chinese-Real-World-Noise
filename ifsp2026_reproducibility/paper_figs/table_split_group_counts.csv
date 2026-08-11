@@ -1,0 +1,11 @@
+split,group,count,percent,total
+train,other_high_snr,1053,7.4233,14185
+train,other_low_snr,4715,33.2393,14185
+train,other_mid_snr,8416,59.3303,14185
+train,other_snr_out,1,0.007,14185
+validation,other_high_snr,132,7.3333,1800
+validation,other_low_snr,593,32.9444,1800
+validation,other_mid_snr,1075,59.7222,1800
+test,other_high_snr,134,7.4444,1800
+test,other_low_snr,594,33.0,1800
+test,other_mid_snr,1072,59.5556,1800

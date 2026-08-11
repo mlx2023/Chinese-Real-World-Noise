@@ -1,0 +1,143 @@
+{
+  "meta": {
+    "split": "test",
+    "dataset_dir": "D:\\DNS\\DNS_Dataset\\training model\\dataset\\testing_set",
+    "systems": [
+      "noisy",
+      "official",
+      "lambda0",
+      "lambda01",
+      "lambda02"
+    ],
+    "sr": 16000,
+    "max_sec": 4.0,
+    "use_ola": true,
+    "ola_core_sec": 2.0,
+    "ola_context_sec": 0.3,
+    "device": "cuda",
+    "time": "2026-04-28 17:03:42",
+    "model_info": {
+      "official": {
+        "model_dir": "D:\\DNS\\DNS_Dataset\\training model\\model_online\\speech_zipenhancer_ans_multiloss_16k_base"
+      },
+      "lambda0": {
+        "run_dir": "D:\\DNS\\DNS_Dataset\\training model\\output\\no spk_loss",
+        "ckpt_path": "D:\\DNS\\DNS_Dataset\\training model\\output\\no spk_loss\\checkpoints\\best.pt",
+        "backbone": "zipenhancer_like",
+        "missing": 104,
+        "unexpected": 453
+      },
+      "lambda01": {
+        "run_dir": "D:\\DNS\\DNS_Dataset\\training model\\output\\using spk_loss=0.1",
+        "ckpt_path": "D:\\DNS\\DNS_Dataset\\training model\\output\\using spk_loss=0.1\\checkpoints\\best.pt",
+        "backbone": "zipenhancer_like",
+        "missing": 104,
+        "unexpected": 453
+      },
+      "lambda02": {
+        "run_dir": "D:\\DNS\\DNS_Dataset\\training model\\output\\using spk_loss=0.2",
+        "ckpt_path": "D:\\DNS\\DNS_Dataset\\training model\\output\\using spk_loss=0.2\\checkpoints\\best.pt",
+        "backbone": "zipenhancer_like",
+        "missing": 104,
+        "unexpected": 453
+      }
+    }
+  },
+  "summary": {
+    "lambda0": {
+      "label": "Fine-tune only, lambda_spk=0",
+      "num_utts": 1800,
+      "sisdr": {
+        "n": 1800,
+        "mean": -1.2189618486594842,
+        "std": 2.377752315285069
+      },
+      "stoi": {
+        "n": 1800,
+        "mean": 0.5718840584186643,
+        "std": 0.08839946707679067
+      },
+      "pesq": {
+        "n": 1800,
+        "mean": 1.0706676983833312,
+        "std": 0.1070063111324922
+      }
+    },
+    "lambda01": {
+      "label": "Ours, lambda_spk=0.1",
+      "num_utts": 1800,
+      "sisdr": {
+        "n": 1800,
+        "mean": 2.3539370108459297,
+        "std": 3.46410953920074
+      },
+      "stoi": {
+        "n": 1800,
+        "mean": 0.7045264423800073,
+        "std": 0.11594760900866362
+      },
+      "pesq": {
+        "n": 1800,
+        "mean": 1.1621906410985523,
+        "std": 0.1732115721172504
+      }
+    },
+    "lambda02": {
+      "label": "Ours, lambda_spk=0.2",
+      "num_utts": 1800,
+      "sisdr": {
+        "n": 1800,
+        "mean": -3.499105679842883,
+        "std": 2.0232843106471385
+      },
+      "stoi": {
+        "n": 1800,
+        "mean": 0.4967307417209823,
+        "std": 0.08055133444378847
+      },
+      "pesq": {
+        "n": 1800,
+        "mean": 1.0482152346107694,
+        "std": 0.09089334738885609
+      }
+    },
+    "noisy": {
+      "label": "Noisy",
+      "num_utts": 1800,
+      "sisdr": {
+        "n": 1800,
+        "mean": 10.198576427697708,
+        "std": 7.5893946008757185
+      },
+      "stoi": {
+        "n": 1800,
+        "mean": 0.7972706661480297,
+        "std": 0.1211382386758171
+      },
+      "pesq": {
+        "n": 1800,
+        "mean": 1.6282713641722997,
+        "std": 0.6604311455032958
+      }
+    },
+    "official": {
+      "label": "Official ZipEnhancer",
+      "num_utts": 1800,
+      "sisdr": {
+        "n": 1800,
+        "mean": 13.967098579266779,
+        "std": 5.2992040723715474
+      },
+      "stoi": {
+        "n": 1800,
+        "mean": 0.8924293211857006,
+        "std": 0.07571172238094367
+      },
+      "pesq": {
+        "n": 1800,
+        "mean": 2.919207656118605,
+        "std": 0.7117755681167613
+      }
+    }
+  }
+}

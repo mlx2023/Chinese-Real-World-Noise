@@ -1,0 +1,96 @@
+{
+  "meta": {
+    "split": "test",
+    "dataset_dir": "D:\\DNS\\DNS_Dataset\\training model\\dataset\\testing_set",
+    "systems": [
+      "official",
+      "random_ft",
+      "failure_aware_ft"
+    ],
+    "sr": 16000,
+    "max_sec": 4.0,
+    "use_ola": true,
+    "ola_core_sec": 2.0,
+    "ola_context_sec": 0.3,
+    "device": "cuda",
+    "time": "2026-04-29 19:38:35",
+    "model_info": {
+      "official": {
+        "model_dir": "D:\\DNS\\DNS_Dataset\\training model\\model_online\\speech_zipenhancer_ans_multiloss_16k_base"
+      },
+      "random_ft": {
+        "run_dir": "output\\no spk_loss",
+        "ckpt_path": "output\\no spk_loss\\checkpoints\\best.pt",
+        "backbone": "official_zipenhancer",
+        "missing": 0,
+        "unexpected": 0
+      },
+      "failure_aware_ft": {
+        "run_dir": "output\\failure_aware_ft",
+        "ckpt_path": "output\\failure_aware_ft\\checkpoints\\best.pt",
+        "backbone": "official_zipenhancer",
+        "missing": 0,
+        "unexpected": 0
+      }
+    }
+  },
+  "summary": {
+    "failure_aware_ft": {
+      "label": "Failure-aware FT",
+      "num_utts": 1800,
+      "sisdr": {
+        "n": 1800,
+        "mean": 16.20561066220619,
+        "std": 5.41586699044698
+      },
+      "stoi": {
+        "n": 1800,
+        "mean": 0.9004800976103648,
+        "std": 0.07233751939878388
+      },
+      "pesq": {
+        "n": 1800,
+        "mean": 3.049353961282306,
+        "std": 0.6498300433784119
+      }
+    },
+    "official": {
+      "label": "Official ZipEnhancer",
+      "num_utts": 1800,
+      "sisdr": {
+        "n": 1800,
+        "mean": 14.082417598675068,
+        "std": 5.418996333602013
+      },
+      "stoi": {
+        "n": 1800,
+        "mean": 0.8956222819187546,
+        "std": 0.0747630166607692
+      },
+      "pesq": {
+        "n": 1800,
+        "mean": 3.071515278551314,
+        "std": 0.7034695184304252
+      }
+    },
+    "random_ft": {
+      "label": "Random FT",
+      "num_utts": 1800,
+      "sisdr": {
+        "n": 1800,
+        "mean": 15.52943472641165,
+        "std": 5.300462906508458
+      },
+      "stoi": {
+        "n": 1800,
+        "mean": 0.9004778260701881,
+        "std": 0.0724601096725282
+      },
+      "pesq": {
+        "n": 1800,
+        "mean": 3.0875933034552467,
+        "std": 0.6534529729798978
+      }
+    }
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "meta": {
+    "split": "validation",
+    "dataset_dir": "D:\\DNS\\DNS_Dataset\\training model\\dataset\\validation_set",
+    "systems": [
+      "official",
+      "random_ft"
+    ],
+    "sr": 16000,
+    "max_sec": 4.0,
+    "use_ola": true,
+    "ola_core_sec": 2.0,
+    "ola_context_sec": 0.3,
+    "device": "cuda",
+    "time": "2026-04-29 17:55:48",
+    "model_info": {
+      "official": {
+        "model_dir": "D:\\DNS\\DNS_Dataset\\training model\\model_online\\speech_zipenhancer_ans_multiloss_16k_base"
+      },
+      "random_ft": {
+        "run_dir": "output\\no spk_loss",
+        "ckpt_path": "output\\no spk_loss\\checkpoints\\best.pt",
+        "backbone": "official_zipenhancer",
+        "missing": 0,
+        "unexpected": 0
+      }
+    }
+  },
+  "summary": {
+    "official": {
+      "label": "Official ZipEnhancer",
+      "num_utts": 1800,
+      "sisdr": {
+        "n": 1800,
+        "mean": 14.241696623401186,
+        "std": 5.294772556810894
+      },
+      "stoi": {
+        "n": 1800,
+        "mean": 0.8979279713938794,
+        "std": 0.07553786356936441
+      },
+      "pesq": {
+        "n": 1800,
+        "mean": 3.096066550678677,
+        "std": 0.7068389291232049
+      }
+    },
+    "random_ft": {
+      "label": "Random FT",
+      "num_utts": 1800,
+      "sisdr": {
+        "n": 1800,
+        "mean": 15.75525065765716,
+        "std": 5.288096455764744
+      },
+      "stoi": {
+        "n": 1800,
+        "mean": 0.902505224100812,
+        "std": 0.073199657002016
+      },
+      "pesq": {
+        "n": 1800,
+        "mean": 3.109298927916421,
+        "std": 0.6582560560287247
+      }
+    }
+  }
+}

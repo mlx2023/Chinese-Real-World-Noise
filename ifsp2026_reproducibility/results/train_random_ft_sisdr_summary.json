@@ -1,0 +1,46 @@
+{
+  "meta": {
+    "split": "train",
+    "dataset_dir": "D:\\DNS\\DNS_Dataset\\training model\\dataset\\training_set",
+    "systems": [
+      "random_ft"
+    ],
+    "sr": 16000,
+    "max_sec": 4.0,
+    "use_ola": true,
+    "ola_core_sec": 2.0,
+    "ola_context_sec": 0.3,
+    "device": "cuda",
+    "time": "2026-04-29 22:29:28",
+    "model_info": {
+      "random_ft": {
+        "run_dir": "output\\no spk_loss",
+        "ckpt_path": "output\\no spk_loss\\checkpoints\\best.pt",
+        "backbone": "official_zipenhancer",
+        "missing": 0,
+        "unexpected": 0
+      }
+    }
+  },
+  "summary": {
+    "random_ft": {
+      "label": "Random FT",
+      "num_utts": 14185,
+      "sisdr": {
+        "n": 14185,
+        "mean": 15.50797301982445,
+        "std": 5.443209190358842
+      },
+      "stoi": {
+        "n": 0,
+        "mean": null,
+        "std": null
+      },
+      "pesq": {
+        "n": 0,
+        "mean": null,
+        "std": null
+      }
+    }
+  }
+}
